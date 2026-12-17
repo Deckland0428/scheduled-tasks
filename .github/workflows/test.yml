@@ -20,24 +20,20 @@ jobs:
         run: python -m pip install -r requirements.txt
       - name: Run unit tests
         run: python -m unittest discover -s tests -v
-      - name: Check required secrets
+      - name: Check weather setup
         env:
           OWM_API_KEY: ${{ secrets.OWM_API_KEY }}
           LATITUDE: ${{ secrets.LATITUDE }}
           LONGITUDE: ${{ secrets.LONGITUDE }}
-          TWILIO_ACCOUNT_SID: ${{ secrets.TWILIO_ACCOUNT_SID }}
-          TWILIO_AUTH_TOKEN: ${{ secrets.TWILIO_AUTH_TOKEN }}
-          TWILIO_FROM_NUMBER: ${{ secrets.TWILIO_FROM_NUMBER }}
-          ALERT_TO_NUMBER: ${{ secrets.ALERT_TO_NUMBER }}
         shell: bash
         run: |
-          for name in OWM_API_KEY LATITUDE LONGITUDE TWILIO_ACCOUNT_SID TWILIO_AUTH_TOKEN TWILIO_FROM_NUMBER ALERT_TO_NUMBER; do
+          for name in OWM_API_KEY LATITUDE LONGITUDE; do
             if [ -z "${!name}" ]; then
               echo "Missing repository secret: $name"
               exit 1
             fi
           done
-          echo "Required secrets are configured."
+          echo "Weather setup is configured."
       - name: Check live forecast without sending SMS
         env:
           OWM_API_KEY: ${{ secrets.OWM_API_KEY }}

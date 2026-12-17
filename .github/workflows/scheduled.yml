@@ -32,10 +32,6 @@ jobs:
           OWM_API_KEY: ${{ secrets.OWM_API_KEY }}
           LATITUDE: ${{ secrets.LATITUDE }}
           LONGITUDE: ${{ secrets.LONGITUDE }}
-          TWILIO_ACCOUNT_SID: ${{ secrets.TWILIO_ACCOUNT_SID }}
-          TWILIO_AUTH_TOKEN: ${{ secrets.TWILIO_AUTH_TOKEN }}
-          TWILIO_FROM_NUMBER: ${{ secrets.TWILIO_FROM_NUMBER }}
-          ALERT_TO_NUMBER: ${{ secrets.ALERT_TO_NUMBER }}
           # Scheduled runs remain SMS-free on the Twilio trial.
           RAIN_ALERT_DRY_RUN: ${{ github.event_name == 'schedule' || inputs.dry_run }}
         run: python main.py
