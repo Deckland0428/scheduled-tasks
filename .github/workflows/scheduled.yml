@@ -36,5 +36,6 @@ jobs:
           TWILIO_AUTH_TOKEN: ${{ secrets.TWILIO_AUTH_TOKEN }}
           TWILIO_FROM_NUMBER: ${{ secrets.TWILIO_FROM_NUMBER }}
           ALERT_TO_NUMBER: ${{ secrets.ALERT_TO_NUMBER }}
-          RAIN_ALERT_DRY_RUN: ${{ inputs.dry_run }}
+          # Scheduled runs remain SMS-free on the Twilio trial.
+          RAIN_ALERT_DRY_RUN: ${{ github.event_name == 'schedule' || inputs.dry_run }}
         run: python main.py

@@ -12,13 +12,15 @@ This adapts the App Brewery `scheduled-tasks` template from birthday email to a 
    | Name | Value |
    | --- | --- |
    | `OWM_API_KEY` | OpenWeather API key with 5 day / 3 hour forecast access |
-   | `LATITUDE`, `LONGITUDE` | Decimal coordinates for the alert location |
+   | `LATITUDE`, `LONGITUDE` | Decimal coordinates for the alert location. For Bonita Springs, use the public city centroid `26.3559`, `-81.7866` as an approximate starting point. |
    | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` | Twilio credentials |
    | `TWILIO_FROM_NUMBER` | Twilio sending number in E.164 form |
    | `ALERT_TO_NUMBER` | Verified recipient number in E.164 form |
 
 5. In **Actions**, run **Test Setup**. It checks secret presence, unit tests, and an actual OpenWeather response; it does not send an SMS.
-6. Run **Rain Alert** manually. Its default `dry_run=true` checks the live forecast without SMS. Set `dry_run=false` to allow an SMS when precipitation is forecast. A successful run on a dry day correctly sends no text.
-7. Adjust the cron in `scheduled.yml` for the alert location. Scheduled runs always allow an SMS when precipitation is forecast. Review Twilio charges and the recipient before leaving it enabled.
+6. Run **Rain Alert** manually. Its default `dry_run=true` checks the live forecast without SMS. After Twilio can send custom messages, set `dry_run=false` for a manual SMS-capable run. A successful run on a dry day correctly sends no text.
+7. Adjust the cron in `scheduled.yml` for the alert location. Scheduled runs are forced to dry-run on this trial setup. After a paid-capable Twilio sender and verified recipient are ready, change `RAIN_ALERT_DRY_RUN` in `scheduled.yml` to `${{ inputs.dry_run }}` and commit that change to allow scheduled SMS. Review Twilio charges and the recipient first.
 
-The weather request uses OpenWeather's [5 day / 3 hour forecast API](https://openweathermap.org/api/forecast5). Twilio trial accounts can send only to [verified recipients](https://www.twilio.com/docs/messaging/quickstart). Scheduled workflows run from GitHub's default branch; inactive public repositories may have their schedule disabled after 60 days according to [GitHub's workflow guidance](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows).
+The Bonita Springs coordinates are the rounded [2026 U.S. Census city centroid](https://tigerweb.geo.census.gov/tigerwebmain/Files/acs26/tigerweb_acs26_incplace_fl.html), not a home or street location. For a different forecast area, replace them with the desired approximate coordinates.
+
+The weather request uses OpenWeather's [5 day / 3 hour forecast API](https://openweathermap.org/api/forecast5). [Twilio's current free trial](https://www.twilio.com/docs/usage/trials) allows messages only to verified recipients and only with predefined message templates. The custom rain alert text in this script therefore cannot be sent on the free trial. The free validation path is to run **Test Setup** and a dry-run **Rain Alert** workflow for a live forecast, then use Twilio's Console to send a preset trial SMS to the verified number. Scheduled workflows run from GitHub's default branch; inactive public repositories may have their schedule disabled after 60 days according to [GitHub's workflow guidance](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows).
